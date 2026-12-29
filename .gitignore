@@ -1,0 +1,22 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & secrets
+.env
+
+# Logs
+logs/*.log
+*.log
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node / React
+node_modules/
+frontend/dist/
