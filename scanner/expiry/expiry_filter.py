@@ -14,12 +14,9 @@ def filter_expiring_within(
     records: Iterable[Dict[str, Any]],
     days: int,
     reference_time: Optional[datetime] = None,
-    tld: Optional[str] = None,
-    domain_query: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Return domains with verified expiration dates expiring within `days` days (0 <= delta <= days),
-    optionally filtered by TLD (e.g. 'com') and/or domain substring.
+    Return domains with verified expiration dates expiring within `days` days (0 <= delta <= days).
     Excludes already-expired and unverified domains.
     """
     if days < 0:
@@ -29,23 +26,10 @@ def filter_expiring_within(
     if ref_utc.tzinfo is None:
         ref_utc = ref_utc.replace(tzinfo=timezone.utc)
 
-    target_tld = tld.strip().lower().lstrip(".") if tld else None
-    target_query = domain_query.strip().lower() if domain_query else None
-
     matched: List[Dict[str, Any]] = []
     max_seconds = days * 86400
 
     for record in records:
-        domain_name = str(record.get("domain_name") or "").lower()
-        record_tld = str(record.get("tld") or record.get("tld_name") or "").lower().lstrip(".")
-        if not record_tld and "." in domain_name:
-            record_tld = domain_name.rsplit(".", 1)[-1]
-
-        if target_tld and record_tld != target_tld:
-            continue
-        if target_query and target_query not in domain_name:
-            continue
-
         exp_dt = _get_expiration(record)
         if exp_dt is None:
             continue
@@ -63,6 +47,14 @@ def filter_expiring_30_days(
 ) -> List[Dict[str, Any]]:
     """Return domains expiring within 30 days."""
     return filter_expiring_within(records, days=30, reference_time=reference_time)
+
+
+def filter_expiring_15_days(
+    records: Iterable[Dict[str, Any]],
+    reference_time: Optional[datetime] = None,
+) -> List[Dict[str, Any]]:
+    """Return domains expiring within 15 days."""
+    return filter_expiring_within(records, days=15, reference_time=reference_time)
 
 
 def filter_expiring_7_days(
@@ -102,6 +94,16 @@ def filter_unverified(records: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]
     return [record for record in records if _get_expiration(record) is None]
 
 
+def filter_by_tld(records: Iterable[Dict[str, Any]], tld: str) -> List[Dict[str, Any]]:
+    """Return domain records matching a specific TLD."""
+    target = tld.strip().lower().lstrip(".")
+    return [
+        record
+        for record in records
+        if str(record.get("domain_name", "")).lower().endswith(f".{target}")
+    ]
+
+
 def summarize_expiration_buckets(
     records: Iterable[Dict[str, Any]],
     reference_time: Optional[datetime] = None,
@@ -110,10 +112,10 @@ def summarize_expiration_buckets(
     counts = {
         "total": 0,
         "expired": 0,
-        "expiring_24h": 0,
-        "expiring_7d": 0,
-        "expiring_30d": 0,
-        "active": 0,
+        "critical": 0,
+        "high": 0,
+        "upcoming": 0,
+        "healthy": 0,
         "unknown": 0,
     }
     for record in records:

@@ -13,6 +13,17 @@
     --info: #38bdf8;
 }
 
+html.light-theme {
+    --bg: #f1f5f9;
+    --bg-elevated: #ffffff;
+    --bg-card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;

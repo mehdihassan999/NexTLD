@@ -1,10 +1,10 @@
 <?php
 $window = $_GET['window'] ?? '30d';
 $validWindows = [
-    '24h'     => ['title' => 'Expiring Within 24 Hours', 'statuses' => ['expiring_24h']],
-    '7d'      => ['title' => 'Expiring Within 7 Days',   'statuses' => ['expiring_24h', 'expiring_7d']],
-    '30d'     => ['title' => 'Expiring Within 30 Days',  'statuses' => ['expiring_24h', 'expiring_7d', 'expiring_30d']],
-    'expired' => ['title' => 'Already Expired Domains',  'statuses' => ['expired']],
+    '7d'      => ['title' => 'Critical Expiry (0–7 Days)',   'statuses' => ['critical']],
+    '15d'     => ['title' => 'High Risk Expiry (0–15 Days)', 'statuses' => ['critical', 'high']],
+    '30d'     => ['title' => 'Expiring Within 30 Days',      'statuses' => ['critical', 'high', 'upcoming']],
+    'expired' => ['title' => 'Already Expired Domains',      'statuses' => ['expired']],
 ];
 if (!array_key_exists($window, $validWindows)) {
     $window = '30d';
@@ -31,8 +31,8 @@ if ($pdo !== null) {
 
 <div class="tab-bar">
     <a class="tab <?= $window === '30d' ? 'active' : '' ?>" href="index.php?page=expiring&window=30d">Within 30 Days</a>
-    <a class="tab <?= $window === '7d' ? 'active' : '' ?>" href="index.php?page=expiring&window=7d">Within 7 Days</a>
-    <a class="tab <?= $window === '24h' ? 'active' : '' ?>" href="index.php?page=expiring&window=24h">Within 24 Hours</a>
+    <a class="tab <?= $window === '15d' ? 'active' : '' ?>" href="index.php?page=expiring&window=15d">Within 15 Days</a>
+    <a class="tab <?= $window === '7d' ? 'active' : '' ?>" href="index.php?page=expiring&window=7d">Critical (0–7 Days)</a>
     <a class="tab <?= $window === 'expired' ? 'active' : '' ?>" href="index.php?page=expiring&window=expired">Expired</a>
 </div>
 

@@ -1,11 +1,13 @@
 <?php
 $navItems = [
     ['page' => 'dashboard', 'label' => 'Overview',          'icon' => '&#9635;'],
-    ['page' => 'domains',   'label' => 'All Domains',       'icon' => '&#127760;'],
+    ['page' => 'domains',   'label' => 'Domain Inventory',  'icon' => '&#127760;'],
     ['page' => 'expiring',  'label' => 'Expiring (30d)',    'icon' => '&#9200;', 'extra' => '&window=30d', 'match' => '30d'],
-    ['page' => 'expiring',  'label' => 'Expiring (7d)',     'icon' => '&#9888;', 'extra' => '&window=7d',  'match' => '7d'],
-    ['page' => 'expiring',  'label' => 'Expiring (24h)',    'icon' => '&#9889;', 'extra' => '&window=24h', 'match' => '24h'],
-    ['page' => 'expiring',  'label' => 'Expired Domains',   'icon' => '&#10060;','extra' => '&window=expired', 'match' => 'expired'],
+    ['page' => 'expiring',  'label' => 'High Risk (8-15d)', 'icon' => '&#9888;', 'extra' => '&window=15d', 'match' => '15d'],
+    ['page' => 'expiring',  'label' => 'Critical (0-7d)',   'icon' => '&#128293;', 'extra' => '&window=7d', 'match' => '7d'],
+    ['page' => 'expiring',  'label' => 'Expired Domains',   'icon' => '&#10060;', 'extra' => '&window=expired', 'match' => 'expired'],
+    ['page' => 'findings',  'label' => 'Security Findings', 'icon' => '&#128737;'],
+    ['page' => 'alerts',    'label' => 'Alerts',            'icon' => '&#128276;'],
     ['page' => 'tlds',      'label' => 'TLD Statistics',    'icon' => '&#128202;'],
     ['page' => 'sources',   'label' => 'Discovery Sources', 'icon' => '&#128269;'],
     ['page' => 'scans',     'label' => 'Scan History',      'icon' => '&#128196;'],

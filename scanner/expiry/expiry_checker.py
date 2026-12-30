@@ -35,13 +35,13 @@ def classify_expiration(
     """
     Classify a domain's expiration state without treating missing dates as confirmed.
 
-    Statuses:
-    - 'unknown': expiration_date is None / unverified
+    Categories:
+    - 'critical': 0-7 days remaining
+    - 'high': 8-15 days remaining
+    - 'upcoming': 16-30 days remaining
+    - 'healthy': more than 30 days remaining
     - 'expired': expiration_date is in the past
-    - 'expiring_24h': expires within 24 hours
-    - 'expiring_7d': expires within 7 days
-    - 'expiring_30d': expires within 30 days
-    - 'active': expires in more than 30 days
+    - 'unknown': no reliable expiration_date
     """
     if expiration_date is None:
         return {
@@ -60,14 +60,14 @@ def classify_expiration(
 
     if seconds_remaining < 0:
         status = "expired"
-    elif seconds_remaining <= 86400:
-        status = "expiring_24h"
-    elif seconds_remaining <= 7 * 86400:
-        status = "expiring_7d"
-    elif seconds_remaining <= 30 * 86400:
-        status = "expiring_30d"
+    elif days_remaining <= 7:
+        status = "critical"
+    elif days_remaining <= 15:
+        status = "high"
+    elif days_remaining <= 30:
+        status = "upcoming"
     else:
-        status = "active"
+        status = "healthy"
 
     return {
         "days_remaining": days_remaining,

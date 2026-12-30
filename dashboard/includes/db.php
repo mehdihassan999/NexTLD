@@ -73,14 +73,26 @@ function expiry_badge(string $status): string
 {
     $map = [
         'expired'      => ['Expired', 'badge-danger'],
-        'expiring_24h' => ['< 24 Hours', 'badge-danger'],
-        'expiring_7d'  => ['< 7 Days', 'badge-warning'],
-        'expiring_30d' => ['< 30 Days', 'badge-info'],
-        'active'       => ['Active', 'badge-success'],
-        'unknown'      => ['Unverified', 'badge-muted'],
+        'critical'     => ['Critical (0-7d)', 'badge-danger'],
+        'high'         => ['High (8-15d)', 'badge-warning'],
+        'upcoming'     => ['Upcoming (16-30d)', 'badge-info'],
+        'healthy'      => ['Healthy (>30d)', 'badge-success'],
+        'unknown'      => ['Unknown', 'badge-muted'],
     ];
     [$label, $cls] = $map[$status] ?? [ucfirst($status), 'badge-muted'];
     return '<span class="badge ' . $cls . '">' . e($label) . '</span>';
+}
+
+function severity_badge(string $severity): string
+{
+    $sev = strtolower($severity);
+    $cls = match ($sev) {
+        'critical', 'high' => 'badge-danger',
+        'medium'           => 'badge-warning',
+        'low'              => 'badge-info',
+        default            => 'badge-muted',
+    };
+    return '<span class="badge ' . $cls . '">' . e(ucfirst($sev)) . '</span>';
 }
 
 function rdap_badge(string $status): string

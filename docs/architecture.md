@@ -1,30 +1,31 @@
-# NexTLD Architecture (MERN + Python)
+# NexTLD System Architecture
 
-**NexTLD** (*Discover. Analyze. Monitor.*) is organized into three decoupled layers:
+NexTLD is organized into decoupled Python scanning/API engines, a MySQL 8+ persistence layer, and a PHP 8+ administrative dashboard.
 
-1. **Python Intelligence Engine (`scanner/`, `config/`, `scripts/`)**
-2. **MongoDB Persistence Layer (`database/`)**
-3. **Express + React Dashboard (`backend/`, `frontend/`)**
+```mermaid
+flowchart LR
+    CLI["CLI (main.py)"] --> Orch["Orchestrator (scanner/orchestrator.py)"]
+    API["FastAPI (api/app.py)"] --> Orch
+    Sched["Scheduler (scanner/scheduler.py)"] --> Orch
+    Orch --> Guards["Security Guards (SSRF/Scope)"]
+    Orch --> RDAP["RDAP Engine"]
+    Orch --> DNS["DNS & DNSSEC"]
+    Orch --> Email["SPF / DKIM / DMARC"]
+    Orch --> TLS["TLS Monitor"]
+    Orch --> Findings["Findings & Risk Engine"]
+    Orch --> Alerts["Alert Engine"]
+    Sched --> DB[("MySQL 8+")]
+    PHP["PHP 8+ Dashboard"] --> DB
+    Orch --> PDF["PDF Reporter (fpdf2)"]
+```
 
----
-
-## 1. Python Intelligence Engine
-
-- **RDAP Engine (`scanner/rdap/`)**: Dynamically fetches IANA RDAP DNS bootstrap data (`bootstrap.py`), queries authoritative RDAP endpoints with rate-limiting and error handling (`client.py`), and extracts registrar, dates, nameservers, and EPP statuses (`parser.py`).
-- **Domain Discovery (`scanner/discovery/`)**: Dynamically discovers RDAP-supported TLDs (`tld_discovery.py`), queries Certificate Transparency logs via `crt.sh` (`ct_logs.py`), and deduplicates domains across sources while preserving source attribution (`domain_discovery.py`).
-- **Expiration Intelligence (`scanner/expiry/`)**: Computes UTC `days_remaining` and classifies domains into `expired`, `expiring_24h`, `expiring_7d`, `expiring_30d`, `active`, or `unknown` (`expiry_checker.py`, `expiry_filter.py`).
-- **Automated Scheduler (`scanner/scheduler.py`)**: Reads runtime overrides from MongoDB `system_settings`, syncs TLDs, runs discovery, checks due domains, and records `scan_history`, `rdap_records`, `domain_history`, and `error_logs`.
-
----
-
-## 2. MongoDB Persistence Layer (`database/`)
-
-- `connection.py`: Manages `pymongo.MongoClient` and database sessions (`MONGO_URI`, `MONGO_DB_NAME`).
-- `queries.py`: Creates unique/query indexes via `init_database(db)` and handles atomic upserts, historical change tracking, scan history, error logs, and `system_settings`.
-
----
-
-## 3. Express REST API (`backend/`) & React Frontend (`frontend/`)
-
-- `backend/server.js`: Exposes `/api/health`, `/api/overview`, `/api/domains`, `/api/domains/:id`, `/api/expiring`, `/api/tlds`, `/api/sources`, `/api/scans`, and `/api/settings` with `helmet`, `cors`, and input validation.
-- `frontend/`: Vite + React SPA (`react-router-dom`) with dark cyber-intelligence UI, live search, TLD/status filters, expiration window tabs (`30d`, `7d`, `24h`, `expired`), domain detail drill-down (nameservers, statuses, history, raw RDAP JSON), TLD stats, discovery sources, scan logs, and settings management.
+## Module Responsibilities
+- `scanner/security/`: Domain input validation, private/metadata IP blocking, anti-DNS-rebinding IP pinning, and scope enforcement.
+- `scanner/rdap/`: IANA bootstrap discovery, HTTP RDAP client, JSON parser.
+- `scanner/discovery/`: Dynamic IANA TLD discovery, `crt.sh` Certificate Transparency discovery, deduplication.
+- `scanner/expiry/`: UTC-aware expiry classification (`expired`, `critical`, `high`, `upcoming`, `healthy`, `unknown`).
+- `scanner/dns/`: Multi-type DNS collector, DNSSEC validation, non-destructive AXFR check, dangling CNAME & CAA checks.
+- `scanner/email_auth/`: RFC 7208 SPF evaluator, DKIM key-strength analyzer, DMARC, MTA-STS, TLS-RPT.
+- `scanner/tls/`: X.509 certificate inspection via `cryptography` and TLS chain verification.
+- `scanner/findings/` & `scanner/alerts/`: Change detection, deterministic risk scoring, and deduplicated alerts.
+- `scanner/reporting/`: `fpdf2` PDF assessment report generator.

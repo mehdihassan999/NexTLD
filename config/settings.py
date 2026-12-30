@@ -62,10 +62,23 @@ class Settings:
         )
     )
 
-    # Scheduler
+    # Automated Scanning
     scan_interval_seconds: int = _get_int("SCAN_INTERVAL_SECONDS", 3600)
     recheck_interval_hours: int = _get_int("RECHECK_INTERVAL_HOURS", 24)
     batch_check_limit: int = _get_int("BATCH_CHECK_LIMIT", 50)
+
+    # DNS / TLS / Security
+    dns_timeout: float = _get_float("DNS_TIMEOUT", 5.0)
+    tls_timeout: float = _get_float("TLS_TIMEOUT", 8.0)
+    allowed_scan_domains: tuple = tuple(_get_list("ALLOWED_SCAN_DOMAINS", []))
+    api_key: str = os.getenv("API_KEY", "")
+
+    # Email Alerting
+    smtp_host: str = os.getenv("SMTP_HOST", "")
+    smtp_port: int = _get_int("SMTP_PORT", 587)
+    smtp_user: str = os.getenv("SMTP_USER", "")
+    smtp_password: str = os.getenv("SMTP_PASSWORD", "")
+    alert_email_to: str = os.getenv("ALERT_EMAIL_TO", "")
 
     # Logging
     log_level: str = os.getenv("LOG_LEVEL", "INFO").upper()
